@@ -4,6 +4,8 @@
 
 NEXORA is the existing dark navy, violet, and electric-blue CPU scheduling simulator, expanded to support six algorithms. Its FastAPI backend performs all scheduling and metric calculations; the browser renders API results, including each actual Gantt execution interval.
 
+Public source repository: [github.com/krestya79-crypto/nexora-cpu-scheduling-simulator](https://github.com/krestya79-crypto/nexora-cpu-scheduling-simulator).
+
 ## Project overview
 
 NEXORA — CPU Scheduling Simulator is a single-page application for entering process workloads, running CPU scheduling algorithms, studying their calculations, and comparing their performance. The project uses the existing HTML/CSS/vanilla JavaScript frontend, an ES module build script running on Node.js, and a Python FastAPI backend. It is not a React application.
