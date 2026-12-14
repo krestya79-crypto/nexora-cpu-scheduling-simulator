@@ -107,7 +107,7 @@ API docs: <http://127.0.0.1:8000/docs>. Health: <http://127.0.0.1:8000/api/healt
 - `POST /api/processes` with `{ "pid": "P5", "arrival_time": 0, "burst_time": 3, "priority": 2 }` (`priority` may be omitted or null outside priority scheduling)
 - `PUT /api/processes/{pid}`
 - `DELETE /api/processes/{pid}`
-- `POST /api/processes/reset/{example|preemption|priority}` to load a sample dataset
+- `POST /api/processes/reset/{example|preemption|priority|sjf_srtf|rr_quantum|idle_gaps}` to load a sample dataset
 - `DELETE /api/processes` to clear the queue
 - `POST /api/simulate` with `{ "algorithm": "srtf" }`, `{ "algorithm": "priority_p" }`, or `{ "algorithm": "rr", "time_quantum": 2 }`
 - `POST /api/compare` with `{ "time_quantum": 2 }` to compare all six configurations on the same process inputs
@@ -116,30 +116,21 @@ Process records are held in memory and return to the example dataset after a ser
 
 ## GitHub setup
 
-Create an empty GitHub repository without initializing it with a README, license, or `.gitignore` (this project already has those files). From the project root, initialize Git only if this folder is not already a repository, commit the files, add the repository URL as `origin`, and push the `main` branch. See the deployment instructions below for the exact commands. The `.gitignore` excludes virtual environments, caches, Node dependencies, generated builds, and local environment files.
+Source repository: <https://github.com/krestya79-crypto/nexora-cpu-scheduling-simulator>. Push changes to its `main` branch to trigger the Pages workflow. The `.gitignore` excludes virtual environments, caches, Node dependencies, generated builds, and local environment files.
 
-## Deploying the frontend to Vercel
+## GitHub Pages deployment
 
-Import the GitHub repository in Vercel and set the project root to the repository root (the folder containing `package.json` and `vercel.json`). The configured build command is `npm run build`; output directory is `dist`. There is no client-side URL router, so a routing fallback is not needed.
+The public static frontend is published at <https://krestya79-crypto.github.io/nexora-cpu-scheduling-simulator/> by `.github/workflows/deploy.yml`. The GitHub Actions workflow runs on every push to `main`, installs the frontend package dependencies, runs `npm run build`, uploads `dist`, and deploys it using GitHub Pages.
 
-Set the Vercel environment variable `NEXORA_API_BASE` to the public origin of the Render backend, for example `https://nexora-cpu-scheduling-api.onrender.com` (no trailing slash required). Set it for Production and Preview if both environments have corresponding backend CORS origins. Trigger a new deployment after changing it because the value is embedded at build time. If unset, the frontend uses same-origin API requests, which is suitable for local use but not for split Vercel/Render hosting.
+GitHub Pages serves static files only; it cannot run the FastAPI backend. In Pages mode the interface explicitly explains that it has no backend and disables backend-dependent controls rather than showing fabricated results. Process creation/editing/deletion and sample loading, all six CPU scheduling simulations, calculated metrics, Gantt charts, algorithm comparison and its analytics, and Calculation Center results require the FastAPI API. They work when the app is served by FastAPI locally, or if the static frontend is configured to use an independently hosted API through the `NEXORA_API_BASE` build variable. No external backend is deployed or included in the Pages workflow.
 
-## Deploying the backend to Render
+The workflow sets `NEXORA_BASE_PATH=/nexora-cpu-scheduling-simulator/` for the Pages asset URL. For local same-origin use, leave `NEXORA_BASE_PATH` empty and run the FastAPI server as described above. The Pages build sets `NEXORA_PAGES_MODE=true` to show the backend limitation and disable actions that need API data.
 
-Create a Render Web Service from the same repository and use the repository root as its root directory. `render.yaml` explicitly selects the Free compute plan and configures Python, `pip install -r requirements.txt`, the Uvicorn start command, and `/api/health` health checking. Render provides the `PORT` variable; Uvicorn binds to `0.0.0.0` and uses that value. Render Free services can spin down when idle, so the first request after inactivity may be delayed.
+### Enable GitHub Pages
 
-Set Render's `CORS_ORIGINS` environment variable to the exact public frontend origin, such as `https://your-project.vercel.app`. For multiple approved frontends, use a comma-separated list of exact origins. After both services are deployed, set Vercel's `NEXORA_API_BASE` to the Render service origin, redeploy Vercel, and check `https://<render-service>.onrender.com/api/health` and the public Vercel app.
+In the repository, open **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**. Pushes to `main` then trigger the workflow. The first workflow run may take a few minutes; its deployment job publishes the site URL when complete.
 
-The process queue is in memory. On Render, it resets when the service restarts and is not shared between multiple service instances; persistent multi-user workloads require a database, which this project does not currently implement.
-
-### Deployment environment variables
-
-| Service | Variable | Value |
-|---|---|---|
-| Vercel | `NEXORA_API_BASE` | Render backend origin, e.g. `https://nexora-cpu-scheduling-api.onrender.com` |
-| Render | `CORS_ORIGINS` | Exact Vercel frontend origin, e.g. `https://your-project.vercel.app` |
-
-No API keys or credentials are required by the application. Do not commit `.env` files.
+No API keys or credentials are required for the static Pages deployment. Do not commit `.env` files.
 
 ## Official University Credits
 
