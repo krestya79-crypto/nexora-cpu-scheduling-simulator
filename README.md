@@ -126,7 +126,7 @@ Set the Vercel environment variable `NEXORA_API_BASE` to the public origin of th
 
 ## Deploying the backend to Render
 
-Create a Render Web Service from the same repository and use the repository root as its root directory. `render.yaml` configures Python, `pip install -r requirements.txt`, the Uvicorn start command, and `/api/health` health checking. Render provides the `PORT` variable; Uvicorn binds to `0.0.0.0` and uses that value.
+Create a Render Web Service from the same repository and use the repository root as its root directory. `render.yaml` explicitly selects the Free compute plan and configures Python, `pip install -r requirements.txt`, the Uvicorn start command, and `/api/health` health checking. Render provides the `PORT` variable; Uvicorn binds to `0.0.0.0` and uses that value. Render Free services can spin down when idle, so the first request after inactivity may be delayed.
 
 Set Render's `CORS_ORIGINS` environment variable to the exact public frontend origin, such as `https://your-project.vercel.app`. For multiple approved frontends, use a comma-separated list of exact origins. After both services are deployed, set Vercel's `NEXORA_API_BASE` to the Render service origin, redeploy Vercel, and check `https://<render-service>.onrender.com/api/health` and the public Vercel app.
 
