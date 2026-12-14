@@ -1,0 +1,11 @@
+{
+  "name": "nexora-cpu-scheduling-simulator",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
