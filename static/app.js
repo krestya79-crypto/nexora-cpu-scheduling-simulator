@@ -1,7 +1,6 @@
 "use strict";
 
-const API = window.NEXORA_API_BASE || "";
-const PAGES_MODE = window.NEXORA_PAGES_MODE === true;
+const API = "http://127.0.0.1:8000";
 const state = { processes: [], lastSimulation: null, comparison: null, editingPid: null, busy: false };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -485,27 +484,6 @@ function bindEvents() {
 
 async function start() {
   bindEvents();
-  if (PAGES_MODE) {
-    document.body.classList.add("static-pages");
-    $("#staticBackendNotice").hidden = false;
-    $("#staticBackendNotice").innerHTML = `<b>Static GitHub Pages edition.</b> This site can display the NEXORA interface, but GitHub Pages cannot run its FastAPI backend. Process management, all six simulations, calculated metrics, Gantt charts, comparisons, and Calculation Center results need a separately hosted backend. No simulated data is being shown.`;
-    $("#statusText").textContent = "BACKEND REQUIRED";
-    $("#dashboardQueueCount").textContent = "Backend required to load processes";
-    $("#processQueueCount").textContent = "Backend required to load processes";
-    $("#resultLabel").textContent = "Connect a FastAPI backend to run a simulation";
-    $("#resultTableBody").innerHTML = `<tr><td colspan="7" class="empty-cell">Process results require the FastAPI backend.</td></tr>`;
-    $("#comparisonStatus").textContent = "Comparison results require the FastAPI backend.";
-    $("#comparisonTableBody").innerHTML = `<tr><td colspan="7" class="empty-cell">No comparison was calculated.</td></tr>`;
-    $("#rankingList").innerHTML = `<div class="chart-empty">Rankings require backend-computed results.</div>`;
-    $("#insightList").innerHTML = `<div class="chart-empty">Insights require backend-computed results.</div>`;
-    $("#comparisonGantts").innerHTML = `<div class="chart-empty">Schedules require backend-computed results.</div>`;
-    $("#comparisonRows").innerHTML = `<div class="chart-empty">Charts require backend-computed results.</div>`;
-    $("#dashboardGantt").innerHTML = `<div class="chart-empty">A real Gantt chart requires a backend simulation.</div>`;
-    $("#calculationEmpty").querySelector("h2").textContent = "Backend required for calculations";
-    $("#calculationEmpty").querySelector("p").textContent = "GitHub Pages serves the existing interface only. Scheduling and calculation results require the FastAPI backend.";
-    $$(".view button, .view input, .view select, #processDialog input, #processDialog button").forEach((control) => { control.disabled = true; });
-    return;
-  }
   try {
     await loadProcesses();
     if (state.processes.length) {

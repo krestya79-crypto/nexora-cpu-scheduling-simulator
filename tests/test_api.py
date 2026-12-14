@@ -54,6 +54,16 @@ def test_cors_allows_only_configured_frontend_origins(monkeypatch):
     assert "access-control-allow-origin" not in blocked.headers
 
 
+def test_default_cors_allows_local_node_frontend(monkeypatch):
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    client = ApiClient(create_app())
+    response = client.request("OPTIONS", "/api/health", headers={
+        "Origin": "http://127.0.0.1:5173",
+        "Access-Control-Request-Method": "GET",
+    })
+    assert response.headers.get("access-control-allow-origin") == "http://127.0.0.1:5173"
+
+
 def test_process_crud_and_duplicate_conflict():
     client = ApiClient(create_app())
     payload = {"pid": "PX", "arrival_time": 1, "burst_time": 3, "priority": 2}

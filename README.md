@@ -84,14 +84,19 @@ For A `(arrival 0, burst 5, priority 2)` and B `(arrival 1, burst 3, priority 1)
 Run these commands from the project folder:
 
 ```powershell
-py -m venv .venv
+py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 npm run build
-python -m uvicorn backend.main:app --reload
 ```
 
-Open <http://127.0.0.1:8000>. FastAPI serves `dist/index.html`, `dist/static/app.js`, and the API from one origin. The current frontend is the existing HTML/CSS/JavaScript app; `npm run build` syntax-checks its JavaScript and copies the preserved UI into `dist/`.
+For normal use, double-click `start_nexora.bat`; it opens the frontend and backend in separate terminals and launches the browser. Or start the backend manually with:
+
+```powershell
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Open <http://127.0.0.1:5173> when using the startup script. The existing HTML/CSS/JavaScript app is served by the local Node development server; FastAPI remains available at <http://127.0.0.1:8000>. The frontend communicates with that local API. `npm run build` syntax-checks its JavaScript and copies the preserved UI into `dist/`.
 
 Run tests with:
 
@@ -114,23 +119,15 @@ API docs: <http://127.0.0.1:8000/docs>. Health: <http://127.0.0.1:8000/api/healt
 
 Process records are held in memory and return to the example dataset after a server restart.
 
-## GitHub setup
+## Local Windows setup
 
-Source repository: <https://github.com/krestya79-crypto/nexora-cpu-scheduling-simulator>. Push changes to its `main` branch to trigger the Pages workflow. The `.gitignore` excludes virtual environments, caches, Node dependencies, generated builds, and local environment files.
+NEXORA runs on this computer: the Node.js frontend is at <http://127.0.0.1:5173> and the FastAPI backend is at <http://127.0.0.1:8000>. The frontend sends API requests directly to the local backend. All six algorithms, process management, calculations, charts, comparison analytics, and Learning Mode use the existing Python implementation; no cloud service or external API is involved.
 
-## GitHub Pages deployment
+Install Python 3.10 or newer and Node.js 20.11 or newer. Double-click `install_dependencies.bat` once while connected to the internet. It creates `.venv` and installs the Python requirements. Node dependencies are not required because the frontend uses Node built-in modules. After installation, launch with `start_nexora.bat`; two terminal windows show backend and frontend logs. Stop both services with `stop_nexora.bat`.
 
-The public static frontend is published at <https://krestya79-crypto.github.io/nexora-cpu-scheduling-simulator/> by `.github/workflows/deploy.yml`. The GitHub Actions workflow runs on every push to `main`, installs the frontend package dependencies, runs `npm run build`, uploads `dist`, and deploys it using GitHub Pages.
+See [LOCAL_SETUP.md](LOCAL_SETUP.md) for Windows troubleshooting and manual start commands. Backend API docs are at <http://127.0.0.1:8000/docs>, and the health endpoint is <http://127.0.0.1:8000/api/health>.
 
-GitHub Pages serves static files only; it cannot run the FastAPI backend. In Pages mode the interface explicitly explains that it has no backend and disables backend-dependent controls rather than showing fabricated results. Process creation/editing/deletion and sample loading, all six CPU scheduling simulations, calculated metrics, Gantt charts, algorithm comparison and its analytics, and Calculation Center results require the FastAPI API. They work when the app is served by FastAPI locally, or if the static frontend is configured to use an independently hosted API through the `NEXORA_API_BASE` build variable. No external backend is deployed or included in the Pages workflow.
-
-The workflow sets `NEXORA_BASE_PATH=/nexora-cpu-scheduling-simulator/` for the Pages asset URL. For local same-origin use, leave `NEXORA_BASE_PATH` empty and run the FastAPI server as described above. The Pages build sets `NEXORA_PAGES_MODE=true` to show the backend limitation and disable actions that need API data.
-
-### Enable GitHub Pages
-
-In the repository, open **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**. Pushes to `main` then trigger the workflow. The first workflow run may take a few minutes; its deployment job publishes the site URL when complete.
-
-No API keys or credentials are required for the static Pages deployment. Do not commit `.env` files.
+The queue is held in memory and resets to the example workload when the backend restarts. The application does not require a database.
 
 ## Official University Credits
 

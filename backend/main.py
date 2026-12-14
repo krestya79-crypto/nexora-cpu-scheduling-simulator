@@ -70,7 +70,10 @@ def _sample_processes(dataset: str) -> dict[str, ProcessInput]:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="NEXORA CPU Scheduling Simulator", version="1.0.0")
-    configured_origins = os.getenv("CORS_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000")
+    configured_origins = os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173,http://127.0.0.1:5173",
+    )
     allowed_origins = [origin.strip().rstrip("/") for origin in configured_origins.split(",") if origin.strip()]
     app.add_middleware(
         CORSMiddleware,
