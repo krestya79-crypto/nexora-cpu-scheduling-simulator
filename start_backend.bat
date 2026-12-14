@@ -12,7 +12,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not defined CORS_ORIGINS set "CORS_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173,http://127.0.0.1:5173"
+set "CORS_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173,http://127.0.0.1:5173"
 echo Starting NEXORA FastAPI backend at http://127.0.0.1:8000
 start "NEXORA Backend - FastAPI" /D "%~dp0" "%PYTHON_EXE%" -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 if errorlevel 1 (
